@@ -30,4 +30,4 @@ The model can't load from a file opened by double-clicking. Serve the folder ins
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. 
