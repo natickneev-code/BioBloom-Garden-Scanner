@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BioBloom · Grow a living garden</title>
+  <meta name="description" content="BioBloom identifies the plants in your garden from photos, checks their health, pollinators, allergens and invasive species, and suggests native plants that boost local biodiversity." />
+  <meta name="theme-color" content="#237a52" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23237a52'/%3E%3Cpath d='M15 30V11' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M15 28c1-8 6-11 13-10-1.5 7-6.5 10-13 10z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="plant-model.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+      <a href="#overview" class="brand" aria-label="BioBloom home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#237a52" />
+          <path d="M15 30V11" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+          <path d="M15 28c1-8 6-11 13-10-1.5 7-6.5 10-13 10z" fill="#fff" />
+        </svg>
+        <span>
+          <span class="brand-name">BioBloom</span>
+          <span class="brand-tag">Grow a living garden</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Main">
+        <a href="#overview" class="nav-link" data-nav="overview" data-short="Home">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" /></svg>
+          <span>Overview</span>
+        </a>
+        <a href="#scan" class="nav-link" data-nav="scan" data-short="Scan">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="3" /></svg>
+          <span>Garden scan</span>
+        </a>
+        <a href="#insights" class="nav-link" data-nav="insights" data-short="Insights">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none" /></svg>
+          <span>Plant insights</span>
+        </a>
+        <a href="#plan" class="nav-link" data-nav="plan" data-short="Plan">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7" /></svg>
+          <span>Action plan</span>
+        </a>
+        <a href="#neighborhood" class="nav-link" data-nav="neighborhood" data-short="Neighbors">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 19.5 12 12 19.5 4.5 12z" /></svg>
+          <span>Neighborhood</span>
+        </a>
+        <a href="#places" class="nav-link" data-nav="places" data-short="Places">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" /><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21" /></svg>
+          <span>Local places</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="tip-card">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.8v.01" /></svg>
+          <div>
+            <p class="tip-title" id="tipTitle">Early summer tip</p>
+            <p class="tip-text" id="tipText">Leave seed heads in place to feed local birds.</p>
+          </div>
+        </div>
+
+        <div class="profile">
+          <span class="avatar" aria-hidden="true">AM</span>
+          <div class="profile-text">
+            <p class="profile-name">Alex Morgan</p>
+            <p class="profile-sub">Meadow Lane garden</p>
+          </div>
+          <a href="#login" class="icon-btn ghost" aria-label="Sign out" title="Sign out">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4" /><path d="M10 8l-4 4 4 4M6 12h9" /></svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <div class="main">
+      <header class="topbar">
+        <a href="#overview" class="mobile-brand" aria-label="BioBloom home">
+          <svg class="brand-mark small" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#237a52" />
+            <path d="M15 30V11" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+            <path d="M15 28c1-8 6-11 13-10-1.5 7-6.5 10-13 10z" fill="#fff" />
+          </svg>
+          <span>BioBloom</span>
+        </a>
+
+        <div class="location">
+          <button class="location-btn" id="locationBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="locationMenu">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="locationLabel">Portland, OR</span>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+          </button>
+          <div class="location-menu" id="locationMenu" hidden>
+            <p class="menu-label">Your area</p>
+            <button type="button" data-location="Portland, OR" aria-pressed="true">Portland, OR</button>
+            <button type="button" data-location="Beaverton, OR" aria-pressed="false">Beaverton, OR</button>
+            <button type="button" data-location="Vancouver, WA" aria-pressed="false">Vancouver, WA</button>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn notif" id="notifBtn" type="button" aria-label="Notifications, 1 new">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+            <span class="badge-dot" aria-hidden="true"></span>
+          </button>
+          <a href="#scan" class="btn btn-primary scan-cta">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            New garden scan
+          </a>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- ================= OVERVIEW ================= -->
+        <section class="page" data-page="overview">
+          <div class="page-head page-head--end">
+            <div>
+              <p class="eyebrow">Your garden overview</p>
+              <h1 id="greeting">Good morning, Alex</h1>
+              <p class="lead">Your garden is growing well. Here’s what needs your attention this week.</p>
+            </div>
+            <p class="last-scan">Last scanned <strong id="lastScanned">June 12, 2025</strong></p>
+          </div>
+
+          <ul class="stats" id="stats" aria-label="Garden summary"></ul>
+
+          <div class="panels">
+            <article class="card">
+              <header class="card-head">
+                <div>
+                  <p class="kicker">Garden score</p>
+                  <h2 id="scoreHeadline">A healthy, diverse habitat</h2>
+                </div>
+                <span class="pill pill-green" id="scoreRating">Very good</span>
+              </header>
+              <div class="score-body">
+                <div class="ring" role="img" aria-label="Garden score 82 out of 100">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="ring-track" cx="60" cy="60" r="52" />
+                    <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52" />
+                  </svg>
+                  <div class="ring-label">
+                    <span id="scoreValue">82</span>
+                    <small>out of 100</small>
+                  </div>
+                </div>
+                <ul class="bars" id="scoreBars"></ul>
+              </div>
+              <footer class="card-foot">
+                <span>Score updated from your latest scan</span>
+                <a href="#insights" class="link">View full analysis →</a>
+              </footer>
+            </article>
+
+            <article class="card">
+              <header class="card-head">
+                <div>
+                  <p class="kicker">This week</p>
+                  <h2>Needs your attention</h2>
+                </div>
+                <span class="count-badge" id="attentionCount">3</span>
+              </header>
+              <ul class="attention-list" id="attentionList"></ul>
+              <div class="card-action">
+                <a href="#plan" class="btn btn-outline btn-block">View action plan</a>
+              </div>
+            </article>
+          </div>
+
+          <div class="bottom-grid">
+            <article class="card">
+              <header class="card-head">
+                <div>
+                  <p class="kicker">Personalized for your garden</p>
+                  <h2>Plants to add next</h2>
+                </div>
+                <a href="#plan" class="link">See all →</a>
+              </header>
+              <ul class="plant-recs" id="plantRecs"></ul>
+            </article>
+
+            <article class="card community-preview">
+              <div class="mini-map" aria-hidden="true">
+                <span class="road r1"></span><span class="road r2"></span><span class="road r3"></span>
+                <span class="map-dot" style="left:26%;top:26%"></span>
+                <span class="map-dot" style="left:56%;top:48%"></span>
+                <span class="map-dot" style="left:31%;top:65%"></span>
+                <span class="map-dot" style="left:75%;top:22%"></span>
+              </div>
+              <div class="community-copy">
+                <p class="kicker">Your neighborhood</p>
+                <h2>38 gardens growing together</h2>
+                <p>Native plant coverage is up 12% in your area this season.</p>
+                <a href="#neighborhood" class="link">Explore neighborhood →</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================= GARDEN SCAN ================= -->
+        <section class="page" data-page="scan" hidden>
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">New garden scan</p>
+              <h1>Let’s see what’s growing</h1>
+              <p class="lead">Add a clear photo and a few details. We’ll identify plants and assess your garden.</p>
+            </div>
+            <ol class="steps" id="scanSteps" aria-label="Scan progress">
+              <li class="is-active" aria-current="step"><span class="step-num">1</span><span class="sr-only">Add photos</span></li>
+              <li><span class="step-num">2</span><span class="sr-only">Allergy profile</span></li>
+              <li><span class="step-num">3</span><span class="sr-only">Analyze</span></li>
+            </ol>
+          </div>
+
+          <div class="scan-layout">
+            <form class="scan-main" id="scanForm" novalidate>
+              <section class="card form-card">
+                <div class="form-head">
+                  <span class="form-num">1</span>
+                  <div>
+                    <h2>Add garden photos</h2>
+                    <p>Include leaves, flowers, and the surrounding area.</p>
+                  </div>
+                </div>
+
+                <label class="upload-zone" id="dropzone">
+                  <input type="file" id="photoInput" accept="image/*,.heic,.heif" multiple class="sr-only" />
+                  <span class="upload-empty" id="uploadEmpty">
+                    <span class="upload-icon">
+                      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5" /><path d="M5 15v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" /></svg>
+                    </span>
+                    <strong>Drop a photo here, or browse</strong>
+                    <small>JPG, PNG, or HEIC · up to 15 MB</small>
+                    <span class="btn btn-outline btn-sm" aria-hidden="true">Choose photo</span>
+                  </span>
+                  <span class="upload-filled" id="uploadFilled" hidden>
+                    <span class="upload-previews" id="previews"></span>
+                    <span class="upload-info">
+                      <strong id="photoName">back-garden.jpg</strong>
+                      <small>Photo added · Click to replace</small>
+                    </span>
+                    <span class="pill pill-green">Ready</span>
+                  </span>
+                </label>
+
+                <div class="photo-tips">
+                  <strong>For the best results</strong>
+                  <span>Use daylight</span>
+                  <span>Get close to leaves</span>
+                  <span>Add multiple angles</span>
+                </div>
+              </section>
+
+              <section class="card form-card">
+                <div class="form-head">
+                  <span class="form-num">2</span>
+                  <div>
+                    <h2>Your allergy profile</h2>
+                    <p>We’ll flag plants and visitors that may affect you.</p>
+                  </div>
+                </div>
+                <fieldset class="allergy-field">
+                  <legend class="field-label">Select any that apply</legend>
+                  <div class="choice-chips" id="allergyChips"></div>
+                </fieldset>
+                <p class="privacy-note">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg>
+                  Photos are checked on your device and never uploaded. Your allergy profile stays in this browser.
+                </p>
+              </section>
+
+              <div class="scan-submit">
+                <span class="scan-status" id="scanStatus" role="status" hidden></span>
+                <span>You can update these details later.</span>
+                <button type="submit" class="btn btn-primary" id="analyzeBtn">Analyze my garden →</button>
+              </div>
+            </form>
+
+            <aside class="scan-aside">
+              <section class="card check-card">
+                <h2>What we’ll check</h2>
+                <ol class="check-list" id="checkList"></ol>
+              </section>
+              <div class="estimate-card">
+                <span class="estimate-icon">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4.5l3 2" /></svg>
+                </span>
+                <div>
+                  <strong>A few seconds per photo</strong>
+                  <p>The plant model downloads once, then runs right in your browser.</p>
+                </div>
+              </div>
+              <p class="credits-note">Trained on 12,600 openly licensed photos from iNaturalist contributors. <a href="model/CREDITS.txt" target="_blank" rel="noopener">Photo credits</a></p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= PLANT INSIGHTS ================= -->
+        <section class="page" data-page="insights" hidden>
+          <div class="page-head">
+            <div>
+              <p class="eyebrow" id="scanDate">Scan complete · June 12</p>
+              <h1 id="insightsTitle">We found 9 plant species</h1>
+              <p class="lead" id="insightsLead">Most are thriving, with two items that need your attention.</p>
+            </div>
+            <a href="#scan" class="btn btn-outline">Scan another area</a>
+          </div>
+
+          <ul class="summary-strip" id="summaryStrip" aria-label="Scan summary"></ul>
+          <p class="model-note" id="modelNote" hidden>Identified on your device by BioBloom’s plant model, which knows <span id="modelCount">hundreds of</span> Massachusetts plants. Double-check before removing anything.</p>
+
+          <div class="insights-layout">
+            <section class="card plant-list-card">
+              <header class="list-head">
+                <h2>Plants identified</h2>
+                <span class="pill" id="plantTotal">9 total</span>
+              </header>
+              <ul class="plant-list" id="plantList"></ul>
+              <button type="button" class="more-row" id="morePlants" data-soon="The full plant list">+ 5 more plants identified</button>
+            </section>
+
+            <article class="card plant-detail" id="plantDetail" aria-live="polite"></article>
+          </div>
+        </section>
+
+        <!-- ================= ACTION PLAN ================= -->
+        <section class="page" data-page="plan" hidden>
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Your action plan</p>
+              <h1>Small changes, bigger habitat</h1>
+              <p class="lead">Prioritized steps based on your garden, allergies, and local ecosystem.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="exportPlan">Export plan ↓</button>
+          </div>
+
+          <article class="card priority-card">
+            <span class="priority-icon" aria-hidden="true">!</span>
+            <div class="priority-copy">
+              <span class="pill pill-red">High priority</span>
+              <h2>Safely remove Japanese knotweed</h2>
+              <p>This invasive plant can spread rapidly and crowd out native habitat. Avoid cutting it before reviewing disposal guidance.</p>
+              <ul class="task-meta">
+                <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4.5l3 2" /></svg>45–60 min</li>
+                <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z" /><circle cx="12" cy="10" r="2.2" /></svg>Northeast border</li>
+                <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="6" width="15" height="13.5" rx="2" /><path d="M8 4v4M16 4v4M4.5 10.5h15" /></svg>Best this week</li>
+              </ul>
+            </div>
+            <a href="#insights/knotweed" class="btn btn-outline btn-sm">View removal guide →</a>
+          </article>
+
+          <div class="plan-columns">
+            <section class="card task-card">
+              <header class="card-head">
+                <div>
+                  <p class="kicker">Care tasks</p>
+                  <h2>This week</h2>
+                </div>
+                <span class="pill" id="taskCount">3 tasks</span>
+              </header>
+              <ul class="task-list" id="taskList"></ul>
+              <form class="add-task" id="addTaskForm" hidden>
+                <input class="input" id="newTask" type="text" placeholder="What needs doing?" maxlength="80" aria-label="New task" autocomplete="off" />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="cancelTask">Cancel</button>
+              </form>
+              <button type="button" class="btn btn-outline btn-block" id="addTaskBtn">+ Add a task</button>
+            </section>
+
+            <section class="card impact-card">
+              <p class="kicker">Projected impact</p>
+              <h2>If you complete this plan</h2>
+              <div class="impact-score" role="img" aria-label="Garden score could rise from 82 to 91">
+                <span>82</span><i aria-hidden="true">→</i><strong>91</strong>
+                <small>Garden score</small>
+              </div>
+              <ul class="impact-list">
+                <li><span>+5</span>native species</li>
+                <li><span>+8</span>pollinator visitors</li>
+                <li><span>−1</span>invasive species</li>
+              </ul>
+            </section>
+          </div>
+
+          <section class="recommend">
+            <div class="recommend-head">
+              <div>
+                <p class="kicker">Fill your habitat gaps</p>
+                <h2>Recommended plants to add</h2>
+                <p>Locally native, allergy-aware, and suited to your garden conditions.</p>
+              </div>
+              <div class="filter-chips" id="recFilters" role="group" aria-label="Filter recommended plants">
+                <button type="button" data-filter="all" aria-pressed="true">Best match</button>
+                <button type="button" data-filter="sun" aria-pressed="false">Full sun</button>
+                <button type="button" data-filter="care" aria-pressed="false">Low care</button>
+              </div>
+            </div>
+            <ul class="recommend-grid" id="recommendGrid"></ul>
+          </section>
+        </section>
+
+        <!-- ================= NEIGHBORHOOD ================= -->
+        <section class="page" data-page="neighborhood" hidden>
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Meadow Lane neighborhood</p>
+              <h1>Growing better, together</h1>
+              <p class="lead">See local habitat trends, share knowledge, and join nearby garden projects.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-soon="Sharing updates">+ Share an update</button>
+          </div>
+
+          <ul class="card community-stats" id="communityStats" aria-label="Neighborhood summary"></ul>
+
+          <div class="community-layout">
+            <section class="card neighborhood-map">
+              <div class="map-toolbar">
+                <div>
+                  <p class="kicker">Live habitat map</p>
+                  <h2>Gardens near you</h2>
+                </div>
+                <div class="filter-chips" id="mapFilters" role="group" aria-label="Map layers">
+                  <button type="button" data-layer="gardens" aria-pressed="true">Gardens</button>
+                  <button type="button" data-layer="pollinators" aria-pressed="false">Pollinators</button>
+                  <button type="button" data-layer="projects" aria-pressed="false">Projects</button>
+                </div>
+              </div>
+              <div class="map large-map show-gardens" id="communityMap" role="img" aria-label="Map of participating gardens near you">
+                <span class="map-road horizontal" style="top:30%;transform:rotate(4deg)"></span>
+                <span class="map-road horizontal" style="top:70%;transform:rotate(-8deg)"></span>
+                <span class="map-road vertical" style="left:25%;transform:rotate(7deg)"></span>
+                <span class="map-road vertical" style="left:73%;transform:rotate(-4deg)"></span>
+                <span class="map-road vertical" style="left:48%;transform:rotate(46deg);height:140%;top:-20%"></span>
+                <div id="communityPins"></div>
+                <ul class="map-legend">
+                  <li class="legend-gardens"><i class="legend-native"></i>High native diversity</li>
+                  <li class="legend-gardens"><i class="legend-garden"></i>Participating garden</li>
+                  <li class="legend-pollinators"><i class="legend-pollinator"></i>Pollinator sighting</li>
+                  <li class="legend-projects"><i class="legend-project"></i>Garden project</li>
+                </ul>
+              </div>
+            </section>
+
+            <aside class="community-side">
+              <section class="card challenge-card">
+                <div class="challenge-banner">
+                  <span>June challenge</span>
+                  <strong>Plant for summer pollinators</strong>
+                </div>
+                <div class="challenge-body">
+                  <p>Add one locally native summer-blooming plant before June 30.</p>
+                  <div class="challenge-progress">
+                    <div class="challenge-progress-top">
+                      <span id="challengeCount">23 neighbors joined</span>
+                      <strong id="challengePct">64%</strong>
+                    </div>
+                    <div class="progress" id="challengeProgress" role="progressbar" aria-label="Challenge goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
+                      <span id="challengeBar" style="width:64%"></span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-block" id="joinChallenge" aria-pressed="false">Join the challenge</button>
+                </div>
+              </section>
+
+              <section class="card activity-card">
+                <header class="card-head">
+                  <h2>Nearby activity</h2>
+                  <button type="button" class="text-btn" data-soon="The full activity feed">See all</button>
+                </header>
+                <ul class="activity-list" id="activityList"></ul>
+              </section>
+            </aside>
+          </div>
+
+          <section class="card local-insight">
+            <span class="insight-icon">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 9.5 10.5l3.5 3.5L20 7" /><path d="M15 7h5v5" /></svg>
+            </span>
+            <div>
+              <p class="kicker">Local insight</p>
+              <h2>Your block needs more early-spring blooms</h2>
+              <p>Only 18% of nearby gardens offer food for queen bumblebees emerging in March and April.</p>
+            </div>
+            <ul class="insight-plants" aria-label="Early-spring bloomers">
+              <li>Red columbine</li>
+              <li>Oregon grape</li>
+              <li>Red-flowering currant</li>
+            </ul>
+            <a href="#plan" class="btn btn-outline btn-sm">See plant suggestions →</a>
+          </section>
+        </section>
+
+        <!-- ================= LOCAL PLACES ================= -->
+        <section class="page" data-page="places" hidden>
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Trusted local directory</p>
+              <h1>Find plants and help nearby</h1>
+              <p class="lead">Reliable places to buy climate-suited plants, get expert advice, and connect with community growers.</p>
+            </div>
+            <button type="button" class="btn btn-outline" data-soon="Suggesting a place">Suggest a place +</button>
+          </div>
+
+          <div class="card places-toolbar">
+            <div class="place-search">
+              <span class="place-search-icon">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></svg>
+              </span>
+              <div>
+                <span class="toolbar-label">Search near</span>
+                <strong>Meadow Lane, Portland</strong>
+              </div>
+            </div>
+            <label class="distance-control">
+              <span class="toolbar-label">Distance</span>
+              <select id="placeRadius">
+                <option value="1">Within 1 mile</option>
+                <option value="3">Within 3 miles</option>
+                <option value="5" selected>Within 5 miles</option>
+                <option value="10">Within 10 miles</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-primary" id="searchPlaces">Search this area</button>
+          </div>
+
+          <div class="places-layout">
+            <section class="places-results" aria-label="Places">
+              <div class="places-filter-row">
+                <div class="place-categories" id="placeCategories" role="group" aria-label="Place type">
+                  <button type="button" data-category="all" aria-pressed="true">All places</button>
+                  <button type="button" data-category="nursery" aria-pressed="false">Nurseries</button>
+                  <button type="button" data-category="community" aria-pressed="false">Community gardens</button>
+                  <button type="button" data-category="expert" aria-pressed="false">Expert help</button>
+                </div>
+                <span class="places-count" id="placesCount">4 trusted places</span>
+              </div>
+              <p class="sample-note">Sample listings for this preview. Check hours with each place before you visit.</p>
+              <ul class="place-list" id="placeList"></ul>
+            </section>
+
+            <aside class="card places-map">
+              <div class="map places-canvas">
+                <div class="map-layer" id="placesMapLayer">
+                  <span class="map-road horizontal" style="top:26%;transform:rotate(5deg)"></span>
+                  <span class="map-road horizontal" style="top:68%;transform:rotate(-7deg)"></span>
+                  <span class="map-road vertical" style="left:58%;transform:rotate(9deg)"></span>
+                  <span class="map-label" style="left:12%;top:20%;transform:rotate(5deg)">Hawthorne Blvd</span>
+                  <span class="map-label" style="left:70%;top:62%;transform:rotate(-7deg)">Division St</span>
+                  <span class="pin-you pin-you--dark" style="left:46%;top:49%">You</span>
+                  <div id="placePins"></div>
+                </div>
+                <div class="map-zoom">
+                  <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+                  <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+                </div>
+              </div>
+              <div class="map-preview" id="mapPreview"></div>
+            </aside>
+          </div>
+
+          <section class="card trust-banner">
+            <span class="trust-icon">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7" /></svg>
+            </span>
+            <div>
+              <p class="kicker">How places are selected</p>
+              <h2>Recommended with local ecosystems in mind</h2>
+              <p>We prioritize organizations with knowledgeable staff, responsible growing practices, native plant options, and positive community feedback.</p>
+            </div>
+            <button type="button" class="text-btn" data-soon="Our selection criteria page">Read our criteria →</button>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav" aria-label="Main"></nav>
+  </div>
+
+  <!-- ================= SIGN IN ================= -->
+  <div class="login-page" data-page="login" hidden>
+    <section class="login-visual" aria-hidden="true">
+      <div class="login-brand">
+        <svg class="brand-mark" viewBox="0 0 40 40">
+          <rect width="40" height="40" rx="11" fill="#237a52" />
+          <path d="M15 30V11" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+          <path d="M15 28c1-8 6-11 13-10-1.5 7-6.5 10-13 10z" fill="#fff" />
+        </svg>
+        BioBloom
+      </div>
+
+      <div class="login-story">
+        <p class="eyebrow">Your garden, connected</p>
+        <p class="login-title">Grow a garden that gives back.</p>
+        <p class="login-lead">Understand what’s growing, support local wildlife, and help your neighborhood bloom.</p>
+        <ul class="login-benefits">
+          <li><span>01</span><strong>Know every plant</strong></li>
+          <li><span>02</span><strong>Welcome pollinators</strong></li>
+          <li><span>03</span><strong>Grow locally</strong></li>
+        </ul>
+      </div>
+
+      <div class="login-garden" id="loginGarden"></div>
+
+      <div class="login-quote">
+        <span>“</span>
+        <p>The smallest garden can become a meaningful part of a living local ecosystem.</p>
+      </div>
+    </section>
+
+    <main class="login-main">
+      <div class="login-mobile-brand">
+        <svg class="brand-mark small" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#237a52" />
+          <path d="M15 30V11" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+          <path d="M15 28c1-8 6-11 13-10-1.5 7-6.5 10-13 10z" fill="#fff" />
+        </svg>
+        <strong>BioBloom</strong>
+      </div>
+
+      <form class="login-form" id="loginForm">
+        <div class="login-heading">
+          <p class="eyebrow">Welcome back</p>
+          <h1>Sign in to your garden</h1>
+          <p>Continue tracking your garden’s health and local impact.</p>
+        </div>
+
+        <div class="auth-field">
+          <label class="auth-label" for="loginEmail">Email address</label>
+          <div class="auth-input">
+            <input type="email" id="loginEmail" value="alex@meadowlane.com" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <div class="auth-label-row">
+            <label class="auth-label" for="loginPassword">Password</label>
+            <button type="button" class="text-btn" data-soon="Password reset">Forgot password?</button>
+          </div>
+          <div class="auth-input">
+            <input type="password" id="loginPassword" placeholder="••••••••••••" autocomplete="off" />
+            <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password" aria-pressed="false">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <label class="remember-row">
+          <input type="checkbox" class="checkbox" checked />
+          Keep me signed in
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign in →</button>
+
+        <div class="auth-divider">or continue with</div>
+
+        <button type="button" class="btn btn-outline btn-block btn-lg" id="googleLogin">
+          <span class="google-mark" aria-hidden="true">G</span>
+          Continue with Google
+        </button>
+
+        <p class="signup-copy">New to BioBloom? <button type="button" class="text-btn" data-soon="Account sign-up">Create a free account</button></p>
+      </form>
+
+      <div class="login-legal">
+        <button type="button" class="text-btn" data-soon="The privacy page">Privacy</button>
+        <button type="button" class="text-btn" data-soon="The terms page">Terms</button>
+        <button type="button" class="text-btn" data-soon="The help center">Help</button>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
